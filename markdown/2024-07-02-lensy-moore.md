@@ -13,8 +13,8 @@ First off we need a rapid pre-amble on the category of polynomials.
 Objects in `Poly` are defined as sums of representable functors and can
 be written in Agda as:
 
-``` Agda
-record Poly : Set where
+``` agda
+record Poly : Set₁ where
   no-eta-equality
   field
     Base : Set
@@ -25,7 +25,7 @@ Since our goal is an implementation in Haskell we are going to ignore
 the dependency in `Fiber` and just look at non-dependent monomials which
 have the following shape:
 
-``` Agda
+``` agda
 -- | S × Yᵀ
 _y^_ : Set → Set → Poly
 (_y^_ S T) .Base = S
@@ -35,22 +35,22 @@ _y^_ : Set → Set → Poly
 For example, `2y^2` is defined as `Fin 2 y^ Fin 2` which would expand
 out to:
 
-``` Agda
+``` agda
 2y^2 : Poly
 Base 2y^2 = Fin 2
 Fiber 2y^2 = λ where
   zero → Fin 2
-  suc zero → Fin 2
+  (suc zero) → Fin 2
 ```
 
 Morphisms (poly maps) are then defined as:
 
-``` Agda
+``` agda
 record _⇒_ (P Q : Poly) : Set where
   no-eta-equality
   field
     map-base : P .Base → Q .Base 
-    map-fiber : (base : P .Base ) → Q .Fiber (map-base base) → P .Fiber tag
+    map-fiber : (base : P .Base ) → Q .Fiber (map-base base) → P .Fiber base
 ```
 
 Here we map from the Base of `P` to the Base of `Q` but then we do a
@@ -75,7 +75,7 @@ Since were ultimately going to translate into Haskell we can ignore the
 dependency in the `Fiber` map and just look at how to to build
 non-dependent lenses as poly maps:
 
-``` Agda
+``` agda
 Lens : Set → Set → Set → Set → Set
 Lens S T A B = S y^ T ⇒ A y^ B
 
@@ -112,7 +112,7 @@ Poly maps of the form `Syˢ ⇒ Oyᴵ` are Moore Machines:
 -- transition : S                → I                       → S
 ```
 
-``` Agda
+``` agda
 Moore : Set → Set → Set → Set
 Moore S I O = S y^ S ⇒ O y^ I
 
@@ -129,7 +129,7 @@ diagrams](https://cgi.cse.unsw.edu.au/~eptcs/paper.cgi?ACT2020:32.pdf)
 where `Q` is the outer interface of the diagram and `P` describes the
 interior mappings of the diagram.
 
-``` Agda
+``` agda
 WiringDiagram : Poly → Poly → Set
 WiringDiagram P Q = P ⇒ Q
 ```
@@ -164,7 +164,7 @@ Q : {Set} → Poly
 Q {A} = (A × A) y^ (A × A)
 
 -- Here we label input/output wires for P/Q from top to bottom left to right:
-P⇒Q : {A : Set} → P ⇒ Q
+P⇒Q : {A : Set} → P {A} ⇒ Q {A}
 -- The base-map declares how to wire the inner box outputs to the outer box outputs:
 map-base P⇒Q (pout1 , pout2 , pout3 , pout4 , pout5) = pout3 , pout5
 -- The fiber-map declares how to wire the outer box inputs and the inner box outputs to the inner box inputs. 
@@ -310,7 +310,7 @@ delay = lens id (\x y -> y)
 five is the parallel product aka `tensor` aka `_⊗_` which is
 particularly useful when working with wiring diagrams.
 
-``` Agda
+``` agda
 infixr 7 _⊗_
 _⊗_ : Poly → Poly → Poly
 (P ⊗ Q) .Base  = Base P × Base Q
