@@ -1,6 +1,7 @@
 #+AUTHOR: Solomon Bothwell
 #+TITLE: Lensy Moore
 #+PROPERTY: header-args:haskell :tangle LensyMoore.hs
+#+PROPERTY: header-args:agda :tangle agda/LensyMoore.agda
 
 How far can we get leveraging the ~lens~ library in Haskell to model Moore
 Machines and Wiring Diagrams?
@@ -11,19 +12,33 @@ First off we need a rapid pre-amble on the category of polynomials.
 Objects in ~Poly~ are defined as sums of representable functors and can be
 written in Agda as:
 
-#+begin_src Agda
-record Poly : Set where
+#+begin_src agda :exports none
+module LensyMoore where
+
+open import Data.Fin using (Fin; zero; suc)
+open import Data.Product using (_×_; _,_; proj₁; proj₂)
+#+end_src
+
+#+begin_src agda
+record Poly : Set₁ where
   no-eta-equality
   field
     Base : Set
     Fiber : Base → Set
 #+end_src
 
+#+begin_src agda :exports none
+open Poly
+
+infix 8 _y^_
+infix 4 _⇒_
+#+end_src
+
 Since our goal is an implementation in Haskell we are going to ignore the
 dependency in ~Fiber~ and just look at non-dependent monomials which have the
 following shape:
 
-#+begin_src Agda
+#+begin_src agda
 -- | S × Yᵀ
 _y^_ : Set → Set → Poly
 (_y^_ S T) .Base = S
@@ -32,22 +47,26 @@ _y^_ : Set → Set → Poly
 
 For example, ~2y^2~ is defined as ~Fin 2 y^ Fin 2~ which would expand out to:
 
-#+begin_src Agda
+#+begin_src agda
 2y^2 : Poly
 Base 2y^2 = Fin 2
 Fiber 2y^2 = λ where
   zero → Fin 2
-  suc zero → Fin 2
+  (suc zero) → Fin 2
 #+end_src
 
 Morphisms (poly maps) are then defined as:
 
-#+begin_src Agda
+#+begin_src agda
 record _⇒_ (P Q : Poly) : Set where
   no-eta-equality
   field
     map-base : P .Base → Q .Base 
-    map-fiber : (base : P .Base ) → Q .Fiber (map-base base) → P .Fiber tag
+    map-fiber : (base : P .Base ) → Q .Fiber (map-base base) → P .Fiber base
+#+end_src
+
+#+begin_src agda :exports none
+open _⇒_
 #+end_src
 
 Here we map from the Base of ~P~ to the Base of ~Q~ but then we do a weird
@@ -59,7 +78,7 @@ If you squint your eyes at the definition of poly maps you can see that
 ~map-base~ and ~map-fiber~ have the same shape as ~get~ and ~set~ for
 lenses. This is because poly maps turn out to be (dependent) lenses:
 
-#+begin_src agda
+#+begin_src agda :tangle no
     map-base : P .Base → Q .Base 
  -- get      : S       → A 
     map-fiber : (tag : P .Base ) → Q .Fiber (map-base tag) → P .Fiber tag
@@ -70,7 +89,7 @@ Since were ultimately going to translate into Haskell we can ignore the
 dependency in the ~Fiber~ map and just look at how to to build non-dependent
 lenses as poly maps:
 
-#+begin_src Agda
+#+begin_src agda
 Lens : Set → Set → Set → Set → Set
 Lens S T A B = S y^ T ⇒ A y^ B
 
@@ -99,14 +118,14 @@ projᵣ = lens proj₂ λ where
 *** Moore Machines in Poly
 Poly maps of the form ~Syˢ ⇒ Oyᴵ~ are Moore Machines:
 
-#+begin_src agda
+#+begin_src agda :tangle no
     map-base : P .Base → Q .Base 
  -- observe  : S       → O
     map-fiber  : (tag : P .Base ) → Q .Fiber (map-base tag) → P .Fiber tag
  -- transition : S                → I                       → S
 #+end_src
 
-#+begin_src Agda
+#+begin_src agda
 Moore : Set → Set → Set → Set
 Moore S I O = S y^ S ⇒ O y^ I
 
@@ -120,7 +139,7 @@ moore output transition .map-fiber s = transition s
 ~P ⇒ Q~ where ~Q~ is the outer interface of the diagram and ~P~ describes the
 interior mappings of the diagram.
 
-#+begin_src Agda
+#+begin_src agda
 WiringDiagram : Poly → Poly → Set
 WiringDiagram P Q = P ⇒ Q
 #+end_src
@@ -155,7 +174,7 @@ Q : {Set} → Poly
 Q {A} = (A × A) y^ (A × A)
 
 -- Here we label input/output wires for P/Q from top to bottom left to right:
-P⇒Q : {A : Set} → P ⇒ Q
+P⇒Q : {A : Set} → P {A} ⇒ Q {A}
 -- The base-map declares how to wire the inner box outputs to the outer box outputs:
 map-base P⇒Q (pout1 , pout2 , pout3 , pout4 , pout5) = pout3 , pout5
 -- The fiber-map declares how to wire the outer box inputs and the inner box outputs to the inner box inputs. 
@@ -303,7 +322,7 @@ delay = lens id (\x y -> y)
 the parallel product aka ~tensor~ aka ~_⊗_~ which is particularly useful when
 working with wiring diagrams.
 
-#+begin_src Agda
+#+begin_src agda
 infixr 7 _⊗_
 _⊗_ : Poly → Poly → Poly
 (P ⊗ Q) .Base  = Base P × Base Q
@@ -372,7 +391,7 @@ poly map actually means. To put it most simply, we have two functions which we
 can derive by plugging in the types from ~fibWiring~ into our definition of a
 poly map:
 
-#+begin_src agda
+#+begin_src agda :tangle no
 map-base : P .Base → Q .Base
 map-base : (ℤ × ℤ) → ℤ
 

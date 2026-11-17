@@ -71,6 +71,8 @@
             # "Bounded Space Automata" uses Idris 1. "Finally Modular Arithmetic" uses Idris 2.
             pkgs.idris
             pkgs.idris2
+            # "Lensy Moore" uses Agda with the standard library.
+            (pkgs.agda.withPackages (apkgs: [ apkgs.standard-library ]))
             # GHC typechecks the tangled files. Add the libraries that the posts import.
             (pkgs.haskellPackages.ghcWithPackages (hpkgs: [
               hpkgs.chat-bots
