@@ -1,0 +1,263 @@
+#+AUTHOR: Solomon Bothwell
+#+TITLE: RealWorld Haskell
+#+DATE: 2026-12-02
+
+They say that Haskell uses monads to manage side effects, but what is a monad
+really doing for IO? And do we really need it? Let's explore the RealWorld a bit
+and try to discover an alternative.
+
+#+begin_src haskell
+newtype IO a = IO (State# RealWorld -> (# State# RealWorld, a #))
+#+end_src
+
+If you squint a little bit you can see that the ~IO~ monad is merely a
+specialized version of the ~State~ monad with the state fixed to ~State#
+RealWorld~.
+
+The core idea is that every ~IO~ action consumes the ~State# RealWorld~ token
+and produces a new one. These ~IO~ actions are constructed from primops or
+foreign calls. Monadic binds pass the token from one action to the next.
+
+~State#~ has no constructor so the initial token must be provided by GHC itself.
+The token exists strictly so that each effect can have a dependency on the one
+before it. This dependency allows us to order effects.
+
+~IO~ is abstract. We have no safe way to peer inside at the ~State# RealWorld~
+token. This is intentional as it prevents us from copying or destroying the
+token.
+
+The rest of this post is an exploration of how we can take back the ~RealWorld~.
+
+* Machines and linearity
+** Linear types
+~IO~ is abstract to prevent us from splitting or breaking the world, but it's
+2026 and we have ~LinearTypes~.
+
+A linear arrow ~a %1 -> b~ says that if the result is used exactly one time,
+then the argument is used exactly one time.
+
+To give an intuition here is a ~swap~ function with a linearity constraint:
+
+#+begin_src haskell
+swap :: (a, a) %1 -> (a, a)
+swap (x, y) = (y, x)
+#+end_src
+
+If you were instead to try to write the body as ~swap (x, _) = (x, x)~ you would
+violate the linearity constraint and get a type error.
+
+We can leverage linearity constraints in place of abstraction to prevent misuse
+of the ~State# RealWorld~ token.
+
+GHC's primops and foreign calls have unrestricted arrows, but if every consumer
+of ~State# RealWorld~ down to the boundary has a linearity constraint then GHC
+can guarantee the linearity condition up to the boundary point (where we must
+have one unsafe call).
+
+Anything you get from a linear value must itself be linear. This means that the
+result of any effect that linearly consumed ~State# RealWorld~ would also be
+linear. This would be a problem but luckily we can use GADT syntax to smuggle an
+unrestricted value inside a restricted one:
+
+#+begin_src haskell
+data Ur a where
+  Ur :: a -> Ur a
+#+end_src
+
+A linear function that receives an ~Ur _~ will have its linearity constraint
+attached to ~Ur~. ~Ur~ itself contains an unrestricted arrow so when we unwrap
+it we produce an unrestricted value.
+
+We can demonstrate ~Ur~ with:
+
+#+begin_src haskell
+twice :: Ur Int %1 -> (Int, Int)
+twice (Ur n) = (n, n)
+#+end_src
+
+Had ~twice~ received ~Int~ directly it would violate the linearity constraint.
+
+Now we can write functions like:
+
+#+begin_src haskell
+getLine :: State# RealWorld %1 -> (# State# RealWorld, Ur String #)
+#+end_src
+
+Which exposes the token but have a linearity guarantee.
+
+** Why machines?
+Okay we can make the case for linearity, but why [[https://en.wikipedia.org/wiki/Moore_machine][Moore machines]]?
+
+*** Programs are loops
+At the end of the day, what even is a program? REPLs, servers, games, GUI
+systems, bots, etc., what do they have in common? They are all a loop over some
+state that can perform side effects.
+
+In ~IO~ this looks like ~forever~ + ~IORef~s + monadic actions. With machines,
+the state is a type, the step is a value, and the loop is factored out into a
+harness so the program has no recursion.
+
+*** Machines compose
+Machines are *really* compositional, especially with a ~Poly~ encoding (see
+[[https://blog.cofree.coffee/2024-07-02-lensy-moore/][Lensy Moore]]):
+
+- Parallel via the ~⊗~ product.
+- Sequential via the ~◁~ product.
+- Wiring via composition of lenses.
+
+With the ~IO~ type we only get sequential composition via ~>=>~. Of course we
+can get parallelism for ~IO~ but it is via the runtime system. It is not
+structural in the type of ~IO~.
+
+* Taking back the ~RealWorld~
+** Our Lensy encoding
+We will use a linearity constraint in a state machine so that we can explicitly
+manage how the ~State# RealWorld~ token is used. We are going to use a ~Moore~
+machine encoded as a linear lens.
+
+#+begin_src haskell
+newtype Lens s t a b = Lens {runLens :: s %1 -> (a, b %1 -> t)}
+
+-- | In Poly this is Sy^S ⇒ Oy^I
+type Moore s i o = Lens s s o i
+#+end_src
+
+Now we have a ~Moore~ machine whose state can be consumed exactly one time.
+
+From here we want to build a ~Moore~ whose state contains the ~State# RealWorld~
+token and which can be run in a loop to execute a program.
+
+** Our initial toolkit
+Before we can run such a ~Moore~ machine we need a few tools for working with
+~IO~ actions.
+
+~State# RealWorld~ is an unlifted type, so it cannot be a parameter of ~Lens~
+(or ~Moore~). To get around this we box it:
+
+#+begin_src haskell
+data World = World (State# RealWorld)
+#+end_src
+
+To round out our initial toolkit we need a function for evaluating ~IO~ actions
+against our ~World~ token:
+
+#+begin_src haskell
+perform :: forall a. IO a -> World %1 -> (Ur a, World)
+perform (IO f) = toLinear go
+  where
+    go :: World -> (Ur a, World)
+    go (World s) = case f s of (# s', a #) -> (Ur a, World s')
+
+toLinear :: (a -> b) -> (a %1 -> b)
+toLinear = unsafeCoerce
+#+end_src
+
+To write this we have to import the ~IO~ constructor from ~GHC.Base~. We need
+~toLinear~ because Haskell primops and foreign functions use unrestricted
+arrows. ~unsafeCoerce~ here tells GHC that ~go~ will use the token once, but
+this claim cannot be checked by GHC.
+
+~perform~ allows us to convert ordinary ~IO~ actions into actions we can run
+against our ~World~ token.
+
+For example:
+
+#+begin_src haskell
+getLine :: World %1 -> (Ur String, World)
+getLine = perform IO.getLine
+
+putStrLn :: String -> World %1 -> World
+putStrLn line world = case perform (IO.putStrLn line) world of
+  (Ur (), world') -> world'
+#+end_src
+
+Lastly we need a driver to execute our ~Moore~ machine:
+
+#+begin_src haskell
+run :: forall s. (World %1 -> s) -> Moore s () () -> IO ()
+run initial machine =
+  IO (\s -> case loop (initial (World s)) of World s' -> (# s', () #))
+  where
+    loop :: s %1 -> World
+    loop state = case runLens machine state of
+      ((), next) -> loop (next ())
+#+end_src
+
+~run~ gets the token from ~IO~, makes the first state from it, and steps the
+machine in a loop. The machine must have no input and no output. The loop has no
+halt path. It stops only when an effect throws an exception, for example at end
+of file.
+
+** Our first program
+#+begin_src haskell
+echo :: Moore (Ur Int, World) () ()
+echo = Lens $ \(Ur n, world) -> case getLine world of
+  (Ur line, world') ->
+    ( (),
+      \() -> (Ur (n + 1), putStrLn (show n <> ": " <> line) world')
+    )
+#+end_src
+
+~echo~ waits on input to stdin, counts the number of inputs, then echoes back
+ out the count and the last input. We use ~run~ to execute it:
+
+#+begin_src haskell
+main :: IO ()
+main = run (Ur 1,) echo
+#+end_src
+
+#+begin_example
+$ cabal run realworld-haskell
+hello
+1: hello
+world
+2: world
+^D
+realworld-haskell: <stdin>: hGetLine: end of file
+#+end_example
+
+** Not so different after all...
+At the end of this exercise we have replaced abstraction with linearity and we
+have a type directed step function with a factored out loop.
+
+This is pretty cool but let's take a closer look at ~getLine~ and the definition of ~IO~:
+
+#+begin_src haskell
+getLine :: World         %1 -> (Ur String, World)
+IO a    =  State# RealWorld -> (# State# RealWorld, a #)
+#+end_src
+
+They are, up to isomorphism, the same thing! We have re-created ~State~ over a
+~State# RealWorld~ token, but with added linearity.
+
+In fact, we can demonstrate this via ~perform~.
+
+Firstly, ~perform~ is a monad homomorphism:
+
+#+begin_example
+perform (pure a) w  = (Ur a, w)
+perform (m >>= k) w = case perform m w of (Ur a, w') -> perform (k a) w'
+#+end_example
+
+This shows how our explicit token passing corresponds to ~>>=~.
+
+To show the full isomorphism we need to define the inverse of ~perform~:
+
+#+begin_src haskell
+unperform :: forall a. (World %1 -> (Ur a, World)) -> IO a
+unperform f = IO (\s -> case f (World s) of (Ur a, World s') -> (# s', a #))
+#+end_src
+
+Now ~unperform (perform m) = m~ and ~perform (unperform f) = f~. Thus the
+effects inside our ~Moore~ machine are isomorphic to ~IO~ actions.
+
+Our next step will be to introduce ~Mealy~ and use it to factor out the effects.
+This will allow us to eliminate the explicit token passing in our ~Moore~ and
+tee us up to pull the token out of our program altogether.
+
+* Effects are Mealy machines
+* Command and response
+* Wiring diagrams
+* Tree
+* A result is a command
+* Conclusion
