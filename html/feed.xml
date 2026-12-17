@@ -5,6 +5,12 @@
     <link>https://blog.cofree.coffee</link>
     <description>functional programming, permaculture, math</description>
     <item>
+      <title>Universal Pairing of Machines</title>
+      <link>https://blog.cofree.coffee/2026-12-17-universal-pairing-of-machines</link>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 -0800</pubDate>
+      <description>An Ay^B Mealy Machine is the 'universal thing' that interacts with a By^A Moore Machine. It's the universal thing that can be put together with a By^A Moore Machine. They're not just two different definitions, they are dual in a certain sense.</description>
+    </item>
+    <item>
       <title>Servant Auth Roles</title>
       <link>https://blog.cofree.coffee/2026-07-20-servant-auth-roles</link>
       <pubDate>Mon, 20 Jul 2026 00:00:00 -0700</pubDate>
