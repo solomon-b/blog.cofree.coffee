@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Solomon Bothwell" />
+    <title>Multistep Machines</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<div id="runner1">SOLOMON'S BLOG</div>
+<div id="runner1b">functional programming, permaculture, math</div>
+<header id="title-block-header">
+<h1 class="title">Multistep Machines</h1>
+</header>
+<p>In Poly we encode a Moore machine as a lens
+<code>S y^ S ⇒ O y^ I</code>. This encodes one step.</p>
+<p>To turn the crank and run the Moore we might write a function that
+extracts the getter and setter from the lens and then calls them on a
+series of inputs and the initial state.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>step-moore <span class="ot">:</span> <span class="ot">∀{</span>S I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> I <span class="ot">→</span> S <span class="ot">→</span> S y^ S ⇒ O y^ I <span class="ot">→</span> <span class="ot">(</span>O × S<span class="ot">)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>step-moore i s moore <span class="ot">=</span> moore <span class="ot">.</span>map-base s , moore <span class="ot">.</span>map-fiber s i</span></code></pre></div>
+<p>But is there a way to get many steps out of a Moore machine using
+only the structures of Poly?</p>
+<p>The answer is yes using the <code>◁</code> monoidal product to
+compose polynomials together.</p>
+<p>NOTE: A literate Agda file is available <a
+href="https://github.com/cofree-coffee/poly/blob/main/src/Notebook/MultistepMachines.lagda.md">here</a>.</p>
+<h2 id="the-__-monoidal-product">The <code>_◁_</code> monoidal
+product</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ot">_</span>◁&#39;<span class="ot">_</span> <span class="ot">:</span> Poly <span class="ot">→</span> Poly <span class="ot">→</span> Poly</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ot">(</span>P ◁&#39; Q<span class="ot">)</span> <span class="ot">.</span>Base <span class="ot">=</span> Σ[ p-base ∈ P <span class="ot">.</span>Base ] <span class="ot">(</span>P <span class="ot">.</span>Fiber p-base <span class="ot">→</span> Q <span class="ot">.</span>Base<span class="ot">)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ot">(</span>P ◁&#39; Q<span class="ot">)</span> <span class="ot">.</span>Fiber  <span class="ot">(</span>pbase , f<span class="ot">)</span> <span class="ot">=</span>  Σ[ pfib ∈ P <span class="ot">.</span>Fiber pbase ] Q <span class="ot">.</span>Fiber <span class="ot">(</span>f pfib<span class="ot">)</span></span></code></pre></div>
+<p><code>_◁_</code> says "given a position in P, take a direction from
+that position to a position in Q, then take a direction from that
+position in Q."</p>
+<p>This is literally Haskell's Compose functor. In <code>P ◁ Q</code>,
+it substitutes <code>Q</code> for <code>y</code> in <code>P</code>. For
+example <code>2y^2 ◁ 2y</code> is <code>2(2y)^2</code> or
+<code>8y^2</code>.</p>
+<p>When viewed as a corolla forest, <code>P ◁ Q</code> grafts a corolla
+from <code>Q</code> onto each direction of <code>P</code>. For example,
+with <code>2y^2 ◁ 2y</code> we get 8 trees.</p>
+<pre class="example"><code>|   |       |   |       |   |       |   |
+0   0       0   1       1   0       1   1
+ \ /         \ /         \ /         \ /
+  0           0           0           0
+
+|   |       |   |       |   |       |   |
+0   0       0   1       1   0       1   1
+ \ /         \ /         \ /         \ /
+  1           1           1           1
+</code></pre>
+<p>This might sound like lens composition, eg
+<code>(f : P ⇒ Q) → (g : Q ⇒ R) → P ⇒ R</code> however <code>◁</code> is
+working on polynomials not lenses. It is joining the two polynomials
+together in a sequential way.</p>
+<h2 id="a-multistep-interaction">A multistep interaction</h2>
+<p>Moore machines are poly maps <code>Sy^S ⇒ Oy^I</code>. The co-domain
+polynomial describes the machine's interface, where the position is the
+output and the direction is the input.</p>
+<p>If we were to apply <code>_ ◁ O y^ I</code> to the interface we would
+have <code>Oy^I ◁ Oy^I</code>. We can interpret this in english as
+saying "Given an observation O₁, we pick an input I₁. Given that input
+I₁ we get an observation O₂ and given that we pick an input I₂."</p>
+<p>This is a description of a series of interactions with the moore
+machine. Each additional application <code>_ ◁ O y^ I</code> describes
+an additional round of interaction.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>two-round-interface <span class="ot">:</span> Type <span class="ot">→</span> Type <span class="ot">→</span> Poly</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>two-round-interface O I <span class="ot">=</span> O y^ I ◁ O y^ I</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>the-position <span class="ot">:</span> <span class="ot">∀{</span>O I <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> two-round-interface O I <span class="ot">.</span>Base ≡ <span class="ot">(</span>Σ[ o ∈ O ] <span class="ot">(</span>I <span class="ot">→</span> O<span class="ot">))</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>the-position <span class="ot">=</span> refl</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>the-direction <span class="ot">:</span> <span class="ot">∀{</span>O I <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> two-round-interface O I <span class="ot">.</span>Fiber ≡ <span class="ot">λ</span> <span class="ot">(</span>o , f<span class="ot">)</span> <span class="ot">→</span> Σ[ i ∈ I ] I</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>the-direction <span class="ot">=</span> funext <span class="ot">(λ</span> x <span class="ot">→</span> refl<span class="ot">)</span></span></code></pre></div>
+<p>Now if we make a machine whose interface is
+<code>O y^ I ◁ O y^ I</code> we get one that runs for two steps of
+interaction.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>two-step-moore <span class="ot">:</span> <span class="ot">∀{</span>S O I <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> S y^ S ⇒ O y^ I ◁ O y^ I <span class="ot">→</span> <span class="ot">(</span>S <span class="ot">→</span> O × <span class="ot">(</span>I <span class="ot">→</span> O<span class="ot">))</span> × <span class="ot">(</span>S <span class="ot">→</span> I × I <span class="ot">→</span> S<span class="ot">)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>two-step-moore machine <span class="ot">.</span>fst <span class="ot">=</span> machine <span class="ot">.</span>map-base</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>two-step-moore machine <span class="ot">.</span>snd <span class="ot">=</span> machine <span class="ot">.</span>map-fiber</span></code></pre></div>
+<p><code>(S → O × (I → O))</code> represents a two step observation.
+First produce an observation <code>O</code> from <code>S</code> and then
+given an input <code>I</code> produces a second observation
+<code>O</code>.</p>
+<p>NOTE: The semantics of a moore machine demand that the <code>I</code>
+be used to produce a new state <code>S</code> and take an observation
+from it. The type <code>I → O</code> does not enforce this, but we will
+see later that this must be the case given how we will build a multistep
+version of a machine.</p>
+<p><code>(S → I × I → S)</code> represents a two step transition. Given
+a state and two inputs, run two state updates in a row.</p>
+<h2 id="a-chain-of-interactions">A chain of interactions</h2>
+<p>The next step is to build a multistep machine from an ordinary moore
+machine.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>mk-two-step-moore <span class="ot">:</span> <span class="ot">∀{</span>S O I <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> S y^ S ⇒ O y^ I <span class="ot">→</span> S y^ S ⇒ O y^ I ◁ O y^ I</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>mk-two-step-moore moore <span class="ot">.</span>map-base s <span class="ot">=</span> moore <span class="ot">.</span>map-base s , <span class="ot">λ</span> i <span class="ot">→</span> moore <span class="ot">.</span>map-base <span class="ot">(</span>moore <span class="ot">.</span>map-fiber s i<span class="ot">)</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>mk-two-step-moore moore <span class="ot">.</span>map-fiber s <span class="ot">(</span>i₁ , i₂<span class="ot">)</span> <span class="ot">=</span> moore <span class="ot">.</span>map-fiber <span class="ot">(</span>moore <span class="ot">.</span>map-fiber s i₁<span class="ot">)</span> i₂</span></code></pre></div>
+<p>This is the lens promised in the last section. When taking the second
+observation we update the state as an intermediate step.</p>
+<p>More interaction steps means more applications of
+<code>_ ◁ O y^ I</code>. We can build an interaction of <code>n</code>
+steps by folding over <code>Nat</code>:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pow-◁ <span class="ot">:</span> Nat <span class="ot">→</span> Poly <span class="ot">→</span> Poly</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>pow-◁ zero p <span class="ot">=</span> 𝕐</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>pow-◁ <span class="ot">(</span>suc n<span class="ot">)</span> p <span class="ot">=</span> p ◁ pow-◁ n p</span></code></pre></div>
+<p>With <code>pow-◁</code> we can write an n-step machine:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>mk-n-step-moore <span class="ot">:</span> <span class="ot">∀{</span>S O I <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> <span class="ot">(</span>n <span class="ot">:</span> Nat<span class="ot">)</span> <span class="ot">→</span> S y^ S ⇒ O y^ I <span class="ot">→</span> <span class="ot">(</span>pow-◁ n <span class="ot">(</span>S y^ S<span class="ot">))</span> ⇒ <span class="ot">(</span>pow-◁ n <span class="ot">(</span>O y^ I<span class="ot">))</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>mk-n-step-moore zero moore <span class="ot">=</span> idₚ</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>mk-n-step-moore <span class="ot">(</span>suc n<span class="ot">)</span> moore <span class="ot">=</span> ◁-bimap moore <span class="ot">(</span>mk-n-step-moore n moore<span class="ot">)</span></span></code></pre></div>
+<p>If you look closely both the co-domain and the domain of the moore
+machine have been <code>◁</code>'d n times.</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>mk-n-affects-domain <span class="ot">:</span> <span class="ot">∀{</span>S O I <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> S y^ S ⇒ O y^ I <span class="ot">→</span> S y^ S ◁ S y^ S ◁ 𝕐 ⇒ O y^ I ◁ O y^ I ◁ 𝕐</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>mk-n-affects-domain moore <span class="ot">=</span> mk-n-step-moore <span class="dv">2</span> moore</span></code></pre></div>
+<p>This might look wrong at first. Don't we want the domain to be
+<code>S y^ S</code>?</p>
+<p>Well it is true that the domain of a Moore machine is
+<code>S y^ S</code>, but here we have a chain of interactions with a
+machine, and thus we need a <code>S y^ S</code> in the domain to hold
+the state for each step of the <code>◁</code> composed interface.</p>
+<p>To bring the idea home we need a lens
+<code>(n : Nat) → S y^ S ⇒ pow-◁ n (S y^ S)</code>. This will give us
+the domain we expect for a Moore.</p>
+<p>Let's try to build it.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>store-chain <span class="ot">:</span> <span class="ot">∀{</span>S <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> <span class="ot">(</span>n <span class="ot">:</span> Nat<span class="ot">)</span> <span class="ot">→</span> S y^ S ⇒ pow-◁ n <span class="ot">(</span>S y^ S<span class="ot">)</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>store-chain zero <span class="ot">.</span>map-base s <span class="ot">=</span> tt</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>store-chain zero <span class="ot">.</span>map-fiber s tt <span class="ot">=</span> s</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>store-chain <span class="ot">(</span>suc n<span class="ot">)</span> <span class="ot">.</span>map-base s₁ <span class="ot">=</span> s₁ , <span class="ot">λ</span> s₂ <span class="ot">→</span> store-chain n <span class="ot">.</span>map-base s₂</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>store-chain <span class="ot">(</span>suc n<span class="ot">)</span> <span class="ot">.</span>map-fiber s₁ <span class="ot">(</span>s₂ , rest<span class="ot">)</span> <span class="ot">=</span> store-chain n <span class="ot">.</span>map-fiber s₂ rest</span></code></pre></div>
+<p>In the <code>zero</code> case our codomain is <code>𝕐</code> so the
+state stays constant. In the <code>suc</code> case, the first store
+holds the current state and the next store starts at the state it moves
+to.</p>
+<h2 id="the-store-comonoid">The store Comonoid</h2>
+<p>The comonoid for <code>store</code> gives us the following
+operations:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>store-counit <span class="ot">:</span> <span class="ot">∀{</span>S <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> S y^ S ⇒ 𝕐</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>store-counit <span class="ot">.</span>map-base s <span class="ot">=</span> tt</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>store-counit <span class="ot">.</span>map-fiber s tt <span class="ot">=</span> s</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>store-comultiply <span class="ot">:</span> <span class="ot">∀{</span>S <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> S y^ S ⇒ S y^ S ◁ S y^ S</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>store-comultiply <span class="ot">.</span>map-base s₁ <span class="ot">=</span> s₁ , <span class="ot">λ</span> s₂ <span class="ot">→</span> s₂</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>store-comultiply <span class="ot">.</span>map-fiber s₁ <span class="ot">(</span>s₂ , s₃<span class="ot">)</span> <span class="ot">=</span> s₃</span></code></pre></div>
+<p><code>store-chain zero</code> is exactly <code>store-counit</code>.
+<code>store-chain (suc n)</code> is <code>store-comultiply</code>
+followed by <code>store-chain n</code> applied to the right side of the
+<code>◁</code>.</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>store-chain&#39; <span class="ot">:</span> <span class="ot">∀{</span>S <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> <span class="ot">(</span>n <span class="ot">:</span> Nat<span class="ot">)</span> <span class="ot">→</span> S y^ S ⇒ pow-◁ n <span class="ot">(</span>S y^ S<span class="ot">)</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>store-chain&#39; zero <span class="ot">=</span> store-counit</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>store-chain&#39; <span class="ot">(</span>suc n<span class="ot">)</span> <span class="ot">=</span> store-comultiply ⨟ₚ ◁-second <span class="ot">(</span>store-chain&#39; n<span class="ot">)</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>store-chain-equiv <span class="ot">:</span> <span class="ot">∀{</span>S <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> <span class="ot">(</span>n <span class="ot">:</span> Nat<span class="ot">)</span> <span class="ot">→</span> store-chain&#39; <span class="ot">{</span>S<span class="ot">}</span> n ≡ store-chain n</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>store-chain-equiv zero <span class="ot">=</span> ⇒-path <span class="ot">(</span>funext <span class="ot">(λ</span> x <span class="ot">→</span> refl<span class="ot">))</span> <span class="ot">(</span>funext <span class="ot">(λ</span> x <span class="ot">→</span> refl<span class="ot">))</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>store-chain-equiv <span class="ot">(</span>suc n<span class="ot">)</span> <span class="ot">=</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  ⇒-path</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="ot">(</span>ap <span class="ot">(λ</span> lens <span class="ot">→</span> <span class="ot">λ</span> s <span class="ot">→</span> s , lens <span class="ot">.</span>map-base<span class="ot">)</span> <span class="ot">(</span>store-chain-equiv n<span class="ot">))</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="ot">(λ</span> i <span class="ot">→</span> <span class="ot">λ</span> s₁ <span class="ot">(</span>s₂ , rest<span class="ot">)</span> <span class="ot">→</span> store-chain-equiv n i <span class="ot">.</span>map-fiber s₂ rest<span class="ot">)</span></span></code></pre></div>
+<h2 id="generalization-to-any-comonoid">Generalization to any ◁
+comonoid</h2>
+<p>We had written <code>store-chain</code> by hand to do what we needed
+for the store polynomial (<code>S y^ S</code>). Now we have shown that
+it is equal to <code>store-chain'</code> which is written entirely using
+the comonoid instance for store.</p>
+<p>This means we can re-write it to work generically for any comonoid on
+the <code>◁</code> monoidal structure.</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>chain <span class="ot">:</span> <span class="ot">∀{</span>P <span class="ot">:</span> Poly<span class="ot">}</span> <span class="ot">→</span> Comonoid monoidal-structure-◁ P <span class="ot">→</span> <span class="ot">(</span>n <span class="ot">:</span> Nat<span class="ot">)</span> <span class="ot">→</span> P ⇒ pow-◁ n P</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>chain C zero <span class="ot">=</span> C <span class="ot">.</span>counit</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>chain C <span class="ot">(</span>suc n<span class="ot">)</span> <span class="ot">=</span> C <span class="ot">.</span>comultiply ⨟ₚ ◁-second <span class="ot">(</span>chain C n<span class="ot">)</span></span></code></pre></div>
+<h2 id="running-a-moore-machine">Running a Moore machine</h2>
+<p>We can use <code>chain</code> (or <code>store-chain</code>) to write
+a lens that represents the entire tree of possible executions of
+<code>n</code> steps for a Moore machine.</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>chained-store <span class="ot">:</span> <span class="ot">∀{</span>S O I <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> <span class="ot">(</span>n <span class="ot">:</span> Nat<span class="ot">)</span> <span class="ot">→</span> S y^ S ⇒ O y^ I <span class="ot">→</span> S y^ S ⇒ pow-◁ n <span class="ot">(</span>O y^ I<span class="ot">)</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>chained-store <span class="ot">{</span>S<span class="ot">}</span> n moore <span class="ot">=</span> chain <span class="ot">(</span>store-comonoid <span class="ot">{</span>S<span class="ot">})</span> n ⨟ₚ mk-n-step-moore n moore</span></code></pre></div>
+<p><code>chained-store 2</code> is the same lens as
+<code>mk-two-step-moore</code>.</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>chained-store-equiv</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="ot">:</span> <span class="ot">∀{</span>S O I <span class="ot">:</span> Type<span class="ot">}</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>moore <span class="ot">:</span> S y^ S ⇒ O y^ I<span class="ot">)</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> chained-store <span class="dv">2</span> moore ⨟ₚ ◁-second <span class="ot">(</span>◁-unitor-r <span class="ot">.</span>fwd<span class="ot">)</span> ≡ mk-two-step-moore moore</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>chained-store-equiv moore <span class="ot">=</span> ⇒-path <span class="ot">(</span>funext <span class="ot">(λ</span> x <span class="ot">→</span> refl<span class="ot">))</span> <span class="ot">(</span>funext <span class="ot">(λ</span> x <span class="ot">→</span> refl<span class="ot">))</span></span></code></pre></div>
+<p><code>chained-store</code> gives us the whole tree of possible
+outcomes for our Moore machine. We can "partially" apply a series of
+inputs to it and the outcome is the remainder of the tree from that
+position.</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>counterₘ <span class="ot">:</span> Nat y^ Nat ⇒ Nat y^ ⊤</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>counterₘ <span class="ot">.</span>map-base s <span class="ot">=</span> s</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>counterₘ <span class="ot">.</span>map-fiber s tt <span class="ot">=</span>  suc s</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>chained-counter <span class="ot">:</span> <span class="ot">(</span>n <span class="ot">:</span> Nat<span class="ot">)</span> <span class="ot">→</span> Nat y^ Nat ⇒ pow-◁ n <span class="ot">(</span>Nat y^ ⊤<span class="ot">)</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>chained-counter n <span class="ot">=</span> chained-store n counterₘ</span></code></pre></div>
+<p>To demonstrate we can build a tree of a particular depth then show
+the tree after feeding in different numbers of inputs.</p>
+<p>We will use a depth three tree of the counter. This tree has no
+branching so it looks like the list <code>[0 , 1 , 2]</code>:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>depth-3-counter <span class="ot">=</span> chained-counter <span class="dv">3</span></span></code></pre></div>
+<p>With zero inputs we are at the initial observation <code>0</code>
+(and state as our observation function is <code>id</code>) with the full
+tree remaining:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>zero-inputs <span class="ot">:</span> depth-3-counter <span class="ot">.</span>map-base <span class="dv">0</span> ≡ <span class="ot">(</span><span class="dv">0</span> , <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> <span class="dv">1</span> , <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> <span class="dv">2</span> ,  <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> tt<span class="ot">)</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>zero-inputs <span class="ot">=</span> refl</span></code></pre></div>
+<p>With one input our observation is <code>1</code> and our remaining
+tree is <code>2 ∷ []</code>:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>one-input <span class="ot">:</span> depth-3-counter <span class="ot">.</span>map-base <span class="dv">0</span> <span class="ot">.</span>snd tt ≡ <span class="ot">(</span><span class="dv">1</span> , <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> <span class="dv">2</span> ,  <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> tt<span class="ot">)</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>one-input <span class="ot">=</span> refl</span></code></pre></div>
+<p>With two inputs our observation is <code>2</code> and our remaining
+tree is <code>[]</code>:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>two-input <span class="ot">:</span> depth-3-counter <span class="ot">.</span>map-base <span class="dv">0</span> <span class="ot">.</span>snd tt <span class="ot">.</span>snd tt ≡ <span class="ot">(</span><span class="dv">2</span> ,  <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> tt<span class="ot">)</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>two-input <span class="ot">=</span> refl</span></code></pre></div>
+<p>We chose <code>counterₘ</code> because its tree has no branches. This
+makes it read like a list, making it easier to enumerate.</p>
+<p>The same construction works for a machine with more than one input.
+The tree then has one branch for each input at each step.</p>
+<p>A counter with a reset shows this. Its input is a <code>Bool</code>.
+On <code>true</code> it adds one, and on <code>false</code> it resets to
+zero.</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>resetₘ <span class="ot">:</span> Nat y^ Nat ⇒ Nat y^ Bool</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>resetₘ <span class="ot">.</span>map-base s <span class="ot">=</span> s</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>resetₘ <span class="ot">.</span>map-fiber s i <span class="ot">=</span> if i then suc s else <span class="dv">0</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>chained-reset <span class="ot">:</span> <span class="ot">(</span>n <span class="ot">:</span> Nat<span class="ot">)</span> <span class="ot">→</span> Nat y^ Nat ⇒ pow-◁ n <span class="ot">(</span>Nat y^ Bool<span class="ot">)</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>chained-reset n <span class="ot">=</span> chained-store n resetₘ</span></code></pre></div>
+<p>Here is its depth three tree from <code>0</code>, with <code>t</code>
+and <code>f</code> for the two inputs:</p>
+<pre class="example"><code>      0
+    /   \
+  t       f
+  1       0
+ / \     / \
+t   f   t   f
+2   0   1   0
+</code></pre>
+<p>The branches show up in the right projections, as the <code>if</code>
+expressions:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>reset-tree</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="ot">:</span> chained-reset <span class="dv">3</span> <span class="ot">.</span>map-base <span class="dv">0</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  ≡ <span class="ot">(</span><span class="dv">0</span> , <span class="ot">λ</span> i <span class="ot">→</span> <span class="ot">(</span>if i then <span class="dv">1</span> else <span class="dv">0</span><span class="ot">)</span> , <span class="ot">λ</span> j <span class="ot">→</span> <span class="ot">(</span>if j then suc <span class="ot">(</span>if i then <span class="dv">1</span> else <span class="dv">0</span><span class="ot">)</span> else <span class="dv">0</span><span class="ot">)</span> , <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> tt<span class="ot">)</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>reset-tree <span class="ot">=</span> refl</span></code></pre></div>
+<p>Feeding in inputs walks one path through the tree:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>after-true-true <span class="ot">:</span> chained-reset <span class="dv">3</span> <span class="ot">.</span>map-base <span class="dv">0</span> <span class="ot">.</span>snd true <span class="ot">.</span>snd true ≡ <span class="ot">(</span><span class="dv">2</span> , <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> tt<span class="ot">)</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>after-true-true <span class="ot">=</span> refl</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>after-true-false <span class="ot">:</span> chained-reset <span class="dv">3</span> <span class="ot">.</span>map-base <span class="dv">0</span> <span class="ot">.</span>snd true <span class="ot">.</span>snd false ≡ <span class="ot">(</span><span class="dv">0</span> , <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> tt<span class="ot">)</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>after-true-false <span class="ot">=</span> refl</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>after-false-true <span class="ot">:</span> chained-reset <span class="dv">3</span> <span class="ot">.</span>map-base <span class="dv">0</span> <span class="ot">.</span>snd false <span class="ot">.</span>snd true ≡ <span class="ot">(</span><span class="dv">1</span> , <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> tt<span class="ot">)</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>after-false-true <span class="ot">=</span> refl</span></code></pre></div>
+<h2 id="dependent-machines">Dependent Machines</h2>
+<p>So far we have only shown Moore machines, which are lenses between
+monomials. With the generalized <code>chain</code> function we can
+create run functions for dependent machines, <code>Sy^S ⇒ P</code> for
+any <code>P</code>.</p>
+<p>For example, a machine that can halt:</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>moore-with-halt <span class="ot">:</span> Type <span class="ot">→</span> Type <span class="ot">→</span> Type <span class="ot">→</span> Type</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>moore-with-halt S I O <span class="ot">=</span> S y^ S ⇒ O y^ I + 𝟙</span></code></pre></div>
+<p>We will need to generalize <code>mk-n-step-moore</code> to work with
+any polynomials and then replace <code>chained-store</code> with a
+version that works with any polynomials, given a correct comonoid.</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>mk-n-step <span class="ot">:</span> <span class="ot">∀{</span>P Q <span class="ot">:</span> Poly<span class="ot">}</span> <span class="ot">→</span> <span class="ot">(</span>n <span class="ot">:</span> Nat<span class="ot">)</span> <span class="ot">→</span> P ⇒ Q <span class="ot">→</span> <span class="ot">(</span>pow-◁ n P<span class="ot">)</span> ⇒ <span class="ot">(</span>pow-◁ n Q<span class="ot">)</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>mk-n-step zero moore <span class="ot">=</span> idₚ</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>mk-n-step <span class="ot">(</span>suc n<span class="ot">)</span> moore <span class="ot">=</span> ◁-bimap moore <span class="ot">(</span>mk-n-step n moore<span class="ot">)</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>mk-n-step-equiv <span class="ot">:</span> <span class="ot">∀{</span>S O I <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> <span class="ot">(</span>moore <span class="ot">:</span> S y^ S ⇒ O y^ I<span class="ot">)</span> <span class="ot">→</span> <span class="ot">(</span>n <span class="ot">:</span> Nat<span class="ot">)</span> <span class="ot">→</span> mk-n-step n moore ≡ mk-n-step-moore n moore</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>mk-n-step-equiv moore zero <span class="ot">=</span> ⇒-path <span class="ot">(</span>funext <span class="ot">(λ</span> x <span class="ot">→</span> refl<span class="ot">))</span> <span class="ot">(</span>funext <span class="ot">(λ</span> a <span class="ot">→</span> refl<span class="ot">))</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>mk-n-step-equiv moore <span class="ot">(</span>suc n<span class="ot">)</span> <span class="ot">=</span> ap <span class="ot">(λ</span> lens <span class="ot">→</span> ◁-bimap moore lens<span class="ot">)</span> <span class="ot">(</span>mk-n-step-equiv moore n<span class="ot">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>chained-lens <span class="ot">:</span> <span class="ot">∀{</span>P Q <span class="ot">:</span> Poly<span class="ot">}</span> <span class="ot">→</span> Comonoid monoidal-structure-◁ P <span class="ot">→</span> <span class="ot">(</span>n <span class="ot">:</span> Nat<span class="ot">)</span> <span class="ot">→</span> P ⇒ Q <span class="ot">→</span> P ⇒ pow-◁ n Q</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>chained-lens C n moore <span class="ot">=</span> chain C n ⨟ₚ mk-n-step n moore</span></code></pre></div>
+<p>We can demonstrate this with a countdown machine. Every input
+decrements the state until it reaches zero and halts.</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>countdownₘ <span class="ot">:</span> Nat y^ Nat ⇒ Nat y^ ⊤ + 𝟙</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>countdownₘ <span class="ot">.</span>map-base zero <span class="ot">=</span> inr tt</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>countdownₘ <span class="ot">.</span>map-base <span class="ot">(</span>suc s<span class="ot">)</span> <span class="ot">=</span> inl <span class="ot">(</span>suc s<span class="ot">)</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>countdownₘ <span class="ot">.</span>map-fiber <span class="ot">(</span>suc s<span class="ot">)</span> tt <span class="ot">=</span> s</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>chained-countdown <span class="ot">:</span> <span class="ot">(</span>n <span class="ot">:</span> Nat<span class="ot">)</span> <span class="ot">→</span> Nat y^ Nat ⇒ pow-◁ n <span class="ot">(</span>Nat y^ ⊤ + 𝟙<span class="ot">)</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>chained-countdown n <span class="ot">=</span> chained-lens store-comonoid n countdownₘ</span></code></pre></div>
+<p>We can see that the observation from the tree switches from
+<code>inl</code> of a number to <code>inr tt</code> when we hit 0 and
+that beyond that there are no directions to take.</p>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>example-tree <span class="ot">:</span> chained-countdown <span class="dv">4</span> <span class="ot">.</span>map-base <span class="dv">3</span> ≡ <span class="ot">(</span>inl <span class="dv">3</span> , <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> inl <span class="dv">2</span> , <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> inl <span class="dv">1</span> , <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> inr tt , <span class="ot">(λ</span> <span class="ot">()))</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>example-tree <span class="ot">=</span> refl</span></code></pre></div>
+<p>We can also see the observation midway through the countdown is
+<code>inl</code> of a nat but at the end of the countdown is
+<code>inr tt</code>.</p>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>example-mid-observation <span class="ot">:</span> chained-countdown <span class="dv">4</span> <span class="ot">.</span>map-base <span class="dv">3</span> <span class="ot">.</span>snd tt <span class="ot">.</span>snd tt <span class="ot">.</span>fst ≡ inl <span class="dv">1</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>example-mid-observation <span class="ot">=</span> refl</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>example-final-observation <span class="ot">:</span> chained-countdown <span class="dv">4</span> <span class="ot">.</span>map-base <span class="dv">3</span> <span class="ot">.</span>snd tt <span class="ot">.</span>snd tt <span class="ot">.</span>snd tt <span class="ot">.</span>fst ≡ inr tt</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>example-final-observation <span class="ot">=</span> refl</span></code></pre></div>
+<p>So the answer to our original question is, yes using
+<code>Comonoid monoidal-structure-◁</code> we can construct the
+<code>chain</code> function which allows us to sequence interactions not
+just with a Moore machine, but with any lens out of a polynomial that
+has a <code>◁-comonoid</code> instance.</p>
+</body>
+</html>
