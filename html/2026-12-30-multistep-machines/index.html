@@ -179,7 +179,7 @@ observation we update the state as an intermediate step.</p>
 steps by folding over <code>Nat</code>:</p>
 <div class="sourceCode" id="cb7"><pre
 class="sourceCode agda"><code class="sourceCode agda"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pow-◁ <span class="ot">:</span> Nat <span class="ot">→</span> Poly <span class="ot">→</span> Poly</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>pow-◁ zero p <span class="ot">=</span> 𝕐</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>pow-◁ zero p <span class="ot">=</span> y</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>pow-◁ <span class="ot">(</span>suc n<span class="ot">)</span> p <span class="ot">=</span> p ◁ pow-◁ n p</span></code></pre></div>
 <p>With <code>pow-◁</code> we can write an n-step machine:</p>
 <div class="sourceCode" id="cb8"><pre
@@ -189,7 +189,7 @@ class="sourceCode agda"><code class="sourceCode agda"><span id="cb8-1"><a href="
 <p>If you look closely both the co-domain and the domain of the moore
 machine have been <code>◁</code>'d n times.</p>
 <div class="sourceCode" id="cb9"><pre
-class="sourceCode agda"><code class="sourceCode agda"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>mk-n-affects-domain <span class="ot">:</span> <span class="ot">∀{</span>S O I <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> S y^ S ⇒ O y^ I <span class="ot">→</span> S y^ S ◁ S y^ S ◁ 𝕐 ⇒ O y^ I ◁ O y^ I ◁ 𝕐</span>
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>mk-n-affects-domain <span class="ot">:</span> <span class="ot">∀{</span>S O I <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> S y^ S ⇒ O y^ I <span class="ot">→</span> S y^ S ◁ S y^ S ◁ y ⇒ O y^ I ◁ O y^ I ◁ y</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>mk-n-affects-domain moore <span class="ot">=</span> mk-n-step-moore <span class="dv">2</span> moore</span></code></pre></div>
 <p>This might look wrong at first. Don't we want the domain to be
 <code>S y^ S</code>?</p>
@@ -207,7 +207,7 @@ class="sourceCode agda"><code class="sourceCode agda"><span id="cb10-1"><a href=
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>store-chain zero <span class="ot">.</span>map-fiber s tt <span class="ot">=</span> s</span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>store-chain <span class="ot">(</span>suc n<span class="ot">)</span> <span class="ot">.</span>map-base s₁ <span class="ot">=</span> s₁ , <span class="ot">λ</span> s₂ <span class="ot">→</span> store-chain n <span class="ot">.</span>map-base s₂</span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>store-chain <span class="ot">(</span>suc n<span class="ot">)</span> <span class="ot">.</span>map-fiber s₁ <span class="ot">(</span>s₂ , rest<span class="ot">)</span> <span class="ot">=</span> store-chain n <span class="ot">.</span>map-fiber s₂ rest</span></code></pre></div>
-<p>In the <code>zero</code> case our codomain is <code>𝕐</code> so the
+<p>In the <code>zero</code> case our codomain is <code>y</code> so the
 state stays constant. In the <code>suc</code> case, the first store
 holds the current state and the next store starts at the state it moves
 to.</p>
@@ -215,7 +215,7 @@ to.</p>
 <p>The comonoid for <code>store</code> gives us the following
 operations:</p>
 <div class="sourceCode" id="cb11"><pre
-class="sourceCode agda"><code class="sourceCode agda"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>store-counit <span class="ot">:</span> <span class="ot">∀{</span>S <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> S y^ S ⇒ 𝕐</span>
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>store-counit <span class="ot">:</span> <span class="ot">∀{</span>S <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> S y^ S ⇒ y</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>store-counit <span class="ot">.</span>map-base s <span class="ot">=</span> tt</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>store-counit <span class="ot">.</span>map-fiber s tt <span class="ot">=</span> s</span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>

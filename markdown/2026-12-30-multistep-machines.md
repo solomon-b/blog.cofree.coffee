@@ -124,7 +124,7 @@ build an interaction of `n` steps by folding over `Nat`:
 
 ``` agda
 pow-◁ : Nat → Poly → Poly
-pow-◁ zero p = 𝕐
+pow-◁ zero p = y
 pow-◁ (suc n) p = p ◁ pow-◁ n p
 ```
 
@@ -140,7 +140,7 @@ If you look closely both the co-domain and the domain of the moore
 machine have been `◁`\'d n times.
 
 ``` agda
-mk-n-affects-domain : ∀{S O I : Type} → S y^ S ⇒ O y^ I → S y^ S ◁ S y^ S ◁ 𝕐 ⇒ O y^ I ◁ O y^ I ◁ 𝕐
+mk-n-affects-domain : ∀{S O I : Type} → S y^ S ⇒ O y^ I → S y^ S ◁ S y^ S ◁ y ⇒ O y^ I ◁ O y^ I ◁ y
 mk-n-affects-domain moore = mk-n-step-moore 2 moore
 ```
 
@@ -166,7 +166,7 @@ store-chain (suc n) .map-base s₁ = s₁ , λ s₂ → store-chain n .map-base 
 store-chain (suc n) .map-fiber s₁ (s₂ , rest) = store-chain n .map-fiber s₂ rest
 ```
 
-In the `zero` case our codomain is `𝕐` so the state stays constant. In
+In the `zero` case our codomain is `y` so the state stays constant. In
 the `suc` case, the first store holds the current state and the next
 store starts at the state it moves to.
 
@@ -175,7 +175,7 @@ store starts at the state it moves to.
 The comonoid for `store` gives us the following operations:
 
 ``` agda
-store-counit : ∀{S : Type} → S y^ S ⇒ 𝕐
+store-counit : ∀{S : Type} → S y^ S ⇒ y
 store-counit .map-base s = tt
 store-counit .map-fiber s tt = s
 

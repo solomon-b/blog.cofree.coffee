@@ -61,7 +61,7 @@ as a lens `S y^ S ⇒ O y^ I`.
 Here we use the internal hom representation which is isomorphic:
 
 ``` agda
-moore-iso : ∀{S I O : Type} → Moore S I O ≃ (S y^ S  ⇒  O y^ ⊤ ⊗ [ I y^ ⊤ , 𝕐 ])
+moore-iso : ∀{S I O : Type} → Moore S I O ≃ (S y^ S  ⇒  O y^ ⊤ ⊗ [ I y^ ⊤ , y ])
 moore-iso .fst moore .map-base base = (moore .map-base base) , record { map-base = λ _ → tt ; map-fiber = λ _ _ → tt }
 moore-iso .fst moore .map-fiber base (_ , i , _) = moore .map-fiber base i
 moore-iso .snd =
@@ -74,10 +74,10 @@ moore-iso .snd =
 ```
 
 We can derive the Mealy interface by bracketing Moore interface (`Oy^I`)
-with `𝕐`:
+with `y`:
 
 ``` agda
-moore-dual : ∀{I O : Type} → [ O y^ I , 𝕐 ] ≅ₚ [ O y^ ⊤ , I y^ ⊤ ]
+moore-dual : ∀{I O : Type} → [ O y^ I , y ] ≅ₚ [ O y^ ⊤ , I y^ ⊤ ]
 moore-dual .fwd .map-base Oy^I⇒Y .map-base o = Oy^I⇒Y .map-fiber o tt
 moore-dual .fwd .map-base Oy^I⇒Y .map-fiber o fib = tt
 moore-dual .fwd .map-fiber Oy^I⇒Y (o , fib) = o , tt
@@ -95,7 +95,7 @@ pairₘ
   : ∀{S T I O : Type}
   → Moore S I O
   → (mealy : T y^ T ⇒ [ O y^ ⊤ , I y^ ⊤ ])
-  → S y^ S ⊗ T y^ T ⇒ 𝕐
+  → S y^ S ⊗ T y^ T ⇒ y
 pairₘ moore mealy = moore ⊗⇒ mealy ⨟ₚ ⊗-swap ⨟ₚ ⊗-first (moore-dual .bwd) ⨟ₚ applyₚ
 ```
 
@@ -119,13 +119,13 @@ Any machine `Sy^S ⇒ X` that can be paired with a Moore can be mapped to
 a Mealy:
 
 ``` agda
-to-mealy : ∀{I O : Type} {X : Poly} → (g : X ⊗ O y^ I ⇒ 𝕐) → X ⇒ [ O y^ ⊤ , I y^ ⊤ ]
+to-mealy : ∀{I O : Type} {X : Poly} → (g : X ⊗ O y^ I ⇒ y) → X ⇒ [ O y^ ⊤ , I y^ ⊤ ]
 to-mealy g = curryₚ g ⨟ₚ moore-dual .fwd
 
 machine-to-mealy
   : ∀ {S I O : Type} {X : Poly}
   → (machine : S y^ S ⇒ X)
-  → (pairing : X ⊗ O y^ I ⇒ 𝕐)
+  → (pairing : X ⊗ O y^ I ⇒ y)
   → S y^ S ⇒ [ O y^ ⊤ , I y^ ⊤ ]
 machine-to-mealy machine pairing = machine ⨟ₚ to-mealy pairing
 ```
@@ -137,7 +137,7 @@ version:
 machine-to-mealy-behavior
   : ∀ {S I O : Type} {X : Poly}
   → (machine : S y^ S ⇒ X)
-  → (pairing : X ⊗ O y^ I ⇒ 𝕐)
+  → (pairing : X ⊗ O y^ I ⇒ y)
   → ⊗-first machine ⨟ₚ pairing ≡ ⊗-first (machine-to-mealy machine pairing ⨟ₚ moore-dual .bwd) ⨟ₚ applyₚ
 machine-to-mealy-behavior machine pairing = ⇒-path refl refl
 ```
@@ -148,7 +148,7 @@ There is one unique Mealy Machine that behaves like the original
 machine.
 
 ``` agda
-from-mealy : ∀{I O : Type} {X : Poly} → (h : X ⇒ [ O y^ ⊤ , I y^ ⊤ ]) → X ⊗ O y^ I ⇒ 𝕐
+from-mealy : ∀{I O : Type} {X : Poly} → (h : X ⇒ [ O y^ ⊤ , I y^ ⊤ ]) → X ⊗ O y^ I ⇒ y
 from-mealy h .map-base (X-base , o) = tt
 from-mealy h .map-fiber (X-base , o) tt = h .map-fiber X-base (o , tt) ,  h .map-base X-base .map-base o
 
@@ -161,14 +161,14 @@ to-mealy-from-mealy h = ⇒-path (funext (λ x → ⇒-path refl refl)) refl
 to-mealy-natural
   : ∀ {S I O : Type} {X : Poly}
   → (machine : S y^ S ⇒ X)
-  → (pairing : X ⊗ O y^ I ⇒ 𝕐)
+  → (pairing : X ⊗ O y^ I ⇒ y)
   → to-mealy (⊗-first machine ⨟ₚ pairing) ≡ machine-to-mealy machine pairing
 to-mealy-natural machine pairing = ⇒-path (funext λ x → ⇒-path refl refl) refl
 
 machine-to-mealy-unique
   : ∀ {S I O : Type} {X : Poly}
   → (machine : S y^ S ⇒ X)
-  → (pairing : X ⊗ O y^ I ⇒ 𝕐)
+  → (pairing : X ⊗ O y^ I ⇒ y)
   → (mealy : S y^ S ⇒ [ O y^ ⊤ , I y^ ⊤ ])
   → ⊗-first machine ⨟ₚ pairing ≡ from-mealy mealy
   → mealy ≡ machine-to-mealy machine pairing

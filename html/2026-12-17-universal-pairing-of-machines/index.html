@@ -130,7 +130,7 @@ href="https://github.com/cofree-coffee/poly/blob/main/src/Poly/Machine/Moore.agd
 as a lens <code>S y^ S ⇒ O y^ I</code>.</p>
 <p>Here we use the internal hom representation which is isomorphic:</p>
 <div class="sourceCode" id="cb3"><pre
-class="sourceCode agda"><code class="sourceCode agda"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>moore-iso <span class="ot">:</span> <span class="ot">∀{</span>S I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> Moore S I O ≃ <span class="ot">(</span>S y^ S  ⇒  O y^ ⊤ ⊗ [ I y^ ⊤ , 𝕐 ]<span class="ot">)</span></span>
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>moore-iso <span class="ot">:</span> <span class="ot">∀{</span>S I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> Moore S I O ≃ <span class="ot">(</span>S y^ S  ⇒  O y^ ⊤ ⊗ [ I y^ ⊤ , y ]<span class="ot">)</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>moore-iso <span class="ot">.</span>fst moore <span class="ot">.</span>map-base base <span class="ot">=</span> <span class="ot">(</span>moore <span class="ot">.</span>map-base base<span class="ot">)</span> , <span class="kw">record</span> <span class="ot">{</span> map-base <span class="ot">=</span> <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">→</span> tt <span class="ot">;</span> map-fiber <span class="ot">=</span> <span class="ot">λ</span> <span class="ot">_</span> <span class="ot">_</span> <span class="ot">→</span> tt <span class="ot">}</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>moore-iso <span class="ot">.</span>fst moore <span class="ot">.</span>map-fiber base <span class="ot">(_</span> , i , <span class="ot">_)</span> <span class="ot">=</span> moore <span class="ot">.</span>map-fiber base i</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>moore-iso <span class="ot">.</span>snd <span class="ot">=</span></span>
@@ -141,9 +141,9 @@ class="sourceCode agda"><code class="sourceCode agda"><span id="cb3-1"><a href="
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>      <span class="ot">(λ</span> lens <span class="ot">→</span> ⇒-path refl refl<span class="ot">)</span></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="ot">)</span></span></code></pre></div>
 <p>We can derive the Mealy interface by bracketing Moore interface
-(<code>Oy^I</code>) with <code>𝕐</code>:</p>
+(<code>Oy^I</code>) with <code>y</code>:</p>
 <div class="sourceCode" id="cb4"><pre
-class="sourceCode agda"><code class="sourceCode agda"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>moore-dual <span class="ot">:</span> <span class="ot">∀{</span>I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> [ O y^ I , 𝕐 ] ≅ₚ [ O y^ ⊤ , I y^ ⊤ ]</span>
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>moore-dual <span class="ot">:</span> <span class="ot">∀{</span>I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">→</span> [ O y^ I , y ] ≅ₚ [ O y^ ⊤ , I y^ ⊤ ]</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>moore-dual <span class="ot">.</span>fwd <span class="ot">.</span>map-base Oy^I⇒Y <span class="ot">.</span>map-base o <span class="ot">=</span> Oy^I⇒Y <span class="ot">.</span>map-fiber o tt</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>moore-dual <span class="ot">.</span>fwd <span class="ot">.</span>map-base Oy^I⇒Y <span class="ot">.</span>map-fiber o fib <span class="ot">=</span> tt</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>moore-dual <span class="ot">.</span>fwd <span class="ot">.</span>map-fiber Oy^I⇒Y <span class="ot">(</span>o , fib<span class="ot">)</span> <span class="ot">=</span> o , tt</span>
@@ -158,7 +158,7 @@ class="sourceCode agda"><code class="sourceCode agda"><span id="cb5-1"><a href="
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="ot">:</span> <span class="ot">∀{</span>S T I O <span class="ot">:</span> Type<span class="ot">}</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> Moore S I O</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>mealy <span class="ot">:</span> T y^ T ⇒ [ O y^ ⊤ , I y^ ⊤ ]<span class="ot">)</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> S y^ S ⊗ T y^ T ⇒ 𝕐</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> S y^ S ⊗ T y^ T ⇒ y</span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>pairₘ moore mealy <span class="ot">=</span> moore ⊗⇒ mealy ⨟ₚ ⊗-swap ⨟ₚ ⊗-first <span class="ot">(</span>moore-dual <span class="ot">.</span>bwd<span class="ot">)</span> ⨟ₚ applyₚ</span></code></pre></div>
 <p>One step of the closed loop feeds each machine the other's
 output:</p>
@@ -177,13 +177,13 @@ translates into a Mealy</h3>
 <p>Any machine <code>Sy^S ⇒ X</code> that can be paired with a Moore can
 be mapped to a Mealy:</p>
 <div class="sourceCode" id="cb7"><pre
-class="sourceCode agda"><code class="sourceCode agda"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>to-mealy <span class="ot">:</span> <span class="ot">∀{</span>I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">{</span>X <span class="ot">:</span> Poly<span class="ot">}</span> <span class="ot">→</span> <span class="ot">(</span>g <span class="ot">:</span> X ⊗ O y^ I ⇒ 𝕐<span class="ot">)</span> <span class="ot">→</span> X ⇒ [ O y^ ⊤ , I y^ ⊤ ]</span>
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>to-mealy <span class="ot">:</span> <span class="ot">∀{</span>I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">{</span>X <span class="ot">:</span> Poly<span class="ot">}</span> <span class="ot">→</span> <span class="ot">(</span>g <span class="ot">:</span> X ⊗ O y^ I ⇒ y<span class="ot">)</span> <span class="ot">→</span> X ⇒ [ O y^ ⊤ , I y^ ⊤ ]</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>to-mealy g <span class="ot">=</span> curryₚ g ⨟ₚ moore-dual <span class="ot">.</span>fwd</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>machine-to-mealy</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="ot">:</span> <span class="ot">∀</span> <span class="ot">{</span>S I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">{</span>X <span class="ot">:</span> Poly<span class="ot">}</span></span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>machine <span class="ot">:</span> S y^ S ⇒ X<span class="ot">)</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>pairing <span class="ot">:</span> X ⊗ O y^ I ⇒ 𝕐<span class="ot">)</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>pairing <span class="ot">:</span> X ⊗ O y^ I ⇒ y<span class="ot">)</span></span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> S y^ S ⇒ [ O y^ ⊤ , I y^ ⊤ ]</span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>machine-to-mealy machine pairing <span class="ot">=</span> machine ⨟ₚ to-mealy pairing</span></code></pre></div>
 <p>The behavior of the translated machine is consistent with its
@@ -192,14 +192,14 @@ original version:</p>
 class="sourceCode agda"><code class="sourceCode agda"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>machine-to-mealy-behavior</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="ot">:</span> <span class="ot">∀</span> <span class="ot">{</span>S I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">{</span>X <span class="ot">:</span> Poly<span class="ot">}</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>machine <span class="ot">:</span> S y^ S ⇒ X<span class="ot">)</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>pairing <span class="ot">:</span> X ⊗ O y^ I ⇒ 𝕐<span class="ot">)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>pairing <span class="ot">:</span> X ⊗ O y^ I ⇒ y<span class="ot">)</span></span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> ⊗-first machine ⨟ₚ pairing ≡ ⊗-first <span class="ot">(</span>machine-to-mealy machine pairing ⨟ₚ moore-dual <span class="ot">.</span>bwd<span class="ot">)</span> ⨟ₚ applyₚ</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>machine-to-mealy-behavior machine pairing <span class="ot">=</span> ⇒-path refl refl</span></code></pre></div>
 <h3 id="the-translation-is-unique">The translation is unique</h3>
 <p>There is one unique Mealy Machine that behaves like the original
 machine.</p>
 <div class="sourceCode" id="cb9"><pre
-class="sourceCode agda"><code class="sourceCode agda"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>from-mealy <span class="ot">:</span> <span class="ot">∀{</span>I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">{</span>X <span class="ot">:</span> Poly<span class="ot">}</span> <span class="ot">→</span> <span class="ot">(</span>h <span class="ot">:</span> X ⇒ [ O y^ ⊤ , I y^ ⊤ ]<span class="ot">)</span> <span class="ot">→</span> X ⊗ O y^ I ⇒ 𝕐</span>
+class="sourceCode agda"><code class="sourceCode agda"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>from-mealy <span class="ot">:</span> <span class="ot">∀{</span>I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">{</span>X <span class="ot">:</span> Poly<span class="ot">}</span> <span class="ot">→</span> <span class="ot">(</span>h <span class="ot">:</span> X ⇒ [ O y^ ⊤ , I y^ ⊤ ]<span class="ot">)</span> <span class="ot">→</span> X ⊗ O y^ I ⇒ y</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>from-mealy h <span class="ot">.</span>map-base <span class="ot">(</span>X-base , o<span class="ot">)</span> <span class="ot">=</span> tt</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>from-mealy h <span class="ot">.</span>map-fiber <span class="ot">(</span>X-base , o<span class="ot">)</span> tt <span class="ot">=</span> h <span class="ot">.</span>map-fiber X-base <span class="ot">(</span>o , tt<span class="ot">)</span> ,  h <span class="ot">.</span>map-base X-base <span class="ot">.</span>map-base o</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -212,14 +212,14 @@ class="sourceCode agda"><code class="sourceCode agda"><span id="cb9-1"><a href="
 <span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>to-mealy-natural</span>
 <span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="ot">:</span> <span class="ot">∀</span> <span class="ot">{</span>S I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">{</span>X <span class="ot">:</span> Poly<span class="ot">}</span></span>
 <span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>machine <span class="ot">:</span> S y^ S ⇒ X<span class="ot">)</span></span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>pairing <span class="ot">:</span> X ⊗ O y^ I ⇒ 𝕐<span class="ot">)</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>pairing <span class="ot">:</span> X ⊗ O y^ I ⇒ y<span class="ot">)</span></span>
 <span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> to-mealy <span class="ot">(</span>⊗-first machine ⨟ₚ pairing<span class="ot">)</span> ≡ machine-to-mealy machine pairing</span>
 <span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>to-mealy-natural machine pairing <span class="ot">=</span> ⇒-path <span class="ot">(</span>funext <span class="ot">λ</span> x <span class="ot">→</span> ⇒-path refl refl<span class="ot">)</span> refl</span>
 <span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>machine-to-mealy-unique</span>
 <span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>  <span class="ot">:</span> <span class="ot">∀</span> <span class="ot">{</span>S I O <span class="ot">:</span> Type<span class="ot">}</span> <span class="ot">{</span>X <span class="ot">:</span> Poly<span class="ot">}</span></span>
 <span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>machine <span class="ot">:</span> S y^ S ⇒ X<span class="ot">)</span></span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>pairing <span class="ot">:</span> X ⊗ O y^ I ⇒ 𝕐<span class="ot">)</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>pairing <span class="ot">:</span> X ⊗ O y^ I ⇒ y<span class="ot">)</span></span>
 <span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> <span class="ot">(</span>mealy <span class="ot">:</span> S y^ S ⇒ [ O y^ ⊤ , I y^ ⊤ ]<span class="ot">)</span></span>
 <span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> ⊗-first machine ⨟ₚ pairing ≡ from-mealy mealy</span>
 <span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>  <span class="ot">→</span> mealy ≡ machine-to-mealy machine pairing</span>
